@@ -71,6 +71,7 @@ const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = fa
   const badgeLabel = label ?? offer.label;
   const showCoupon = capabilities.couponCode && offer.couponCode && !/^(PARTIAL|DRAFT|TEST|UNKNOWN|N\/A|AIRLINE|LINKS)$/i.test(offer.couponCode);
 
+  // Strip leading bank name from card_name to avoid redundancy (e.g. "ICICI Bank Credit Card" → "Credit Card")
   const displayCardName = (() => {
     if (!offer.cardName) return offer.bankDisplay ?? null;
     const bank = (offer.bankDisplay ?? offer.bank ?? "").toLowerCase();
