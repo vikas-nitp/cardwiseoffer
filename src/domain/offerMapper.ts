@@ -75,7 +75,6 @@ export function mapApiOffer(raw: ApiOffer): OfferViewModel {
     maxDiscount,
     minTransaction: raw.min_transaction == null ? undefined : Number(raw.min_transaction),
     couponCode: raw.coupon_code ?? null,
-    usageLimit: raw.usage_limit ?? null,
     validFrom: raw.valid_from,
     expiryDate: raw.expiry_date,
     eligibilityNotes: raw.eligibility_notes ?? [],
