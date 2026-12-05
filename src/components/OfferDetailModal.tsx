@@ -1,4 +1,4 @@
-import { ExternalLink, Tag, Calendar, Clock, CreditCard, Gift, Smartphone, Globe, Info, ArrowDownCircle, Repeat2, UserCheck, Users } from "lucide-react";
+import { ExternalLink, Tag, Calendar, Clock, CreditCard, Gift, Smartphone, Globe, Info, ArrowDownCircle, Repeat2, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogTitle, DialogDescription,
@@ -166,7 +166,7 @@ const OfferDetailModal = ({ offer, onClose, userFareProvided = false, searchDate
           {emiLabel && <ModalCondition icon={Repeat2} text={emiLabel} />}
           <ModalCondition icon={Calendar} text={validity} tone={expired ? "danger" : upcoming ? "warn" : "muted"} />
           {offer.newUserOnly && <ModalCondition icon={UserCheck} text="New users only" />}
-          {offer.usageLimit && <ModalCondition icon={Users} text={offer.usageLimit} />}
+
           {validDaysLabel && <ModalCondition icon={Clock} text={validDaysLabel} tone="warn" />}
           {allNotes.map((note) => <ModalCondition key={note} icon={Info} text={note} />)}
           {userFareProvided && offer.amountEligible === false && (
