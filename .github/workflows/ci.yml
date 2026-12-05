@@ -84,18 +84,21 @@ jobs:
           npm run check:api-types
           test -z "$(git status --porcelain -- contracts src/types)" || { git status --short -- contracts src/types; exit 1; }
 
-      - name: Create stub generated data (backend sync skipped)
+      - name: Ensure generated data exists (fallback when backend sync skipped)
         if: steps.backend_ref.outputs.skip == 'true'
         run: |
-          mkdir -p src/data/generated
           node -e "
             const fs = require('fs');
             const d = 'src/data/generated';
-            fs.writeFileSync(d+'/offers.json', '[]');
-            fs.writeFileSync(d+'/airports.json', '[]');
-            fs.writeFileSync(d+'/manifest.json', JSON.stringify({schema_version:'1.1',data_version:'ci-stub',generated_at:'2000-01-01T00:00:00Z',feature_config_version:'00000000',contract_version:'1.1'}));
-            fs.writeFileSync(d+'/metadata.json', JSON.stringify({data_version:'ci-stub',banks:[],platforms:[],payment_methods:[],categories:[],booking_channels:[],airports:[],availability_start:'2000-01-01',availability_end:'2099-12-31',dataset_last_updated_at:'2000-01-01'}));
-            fs.writeFileSync(d+'/featureFlags.json', JSON.stringify({phase2UserFeaturesEnabled:true,publicAllOffersEnabled:true,couponCodeEnabled:false,flightInternationalEnabled:false,cookieConsentEnabled:false,analyticsEnabled:true,bookingAmountComparisonEnabled:true,visitorCountEnabled:true,authEnabled:false,howItWorksEnabled:true,aboutEnabled:true,contactEnabled:true,privacyPolicyEnabled:true,termsOfServiceEnabled:true,splashScreenEnabled:false,homeEntranceAnimationEnabled:true,subscriptionsEnabled:false,userCardsEnabled:false,notificationsEnabled:false,tieredDiscountEnabled:true,instagramEnabled:false,youtubeEnabled:false}));
+            const required = ['offers','metadata','manifest','featureFlags','airports'];
+            if (required.every(n => fs.existsSync(d+'/'+n+'.json'))) { console.log('Committed baseline data found — skipping stubs'); process.exit(0); }
+            fs.mkdirSync(d, {recursive:true});
+            if (!fs.existsSync(d+'/offers.json')) fs.writeFileSync(d+'/offers.json', '[]');
+            if (!fs.existsSync(d+'/airports.json')) fs.writeFileSync(d+'/airports.json', '[]');
+            if (!fs.existsSync(d+'/manifest.json')) fs.writeFileSync(d+'/manifest.json', JSON.stringify({schema_version:'1.1',data_version:'ci-stub',generated_at:'2000-01-01T00:00:00Z',feature_config_version:'00000000',contract_version:'1.1'}));
+            if (!fs.existsSync(d+'/metadata.json')) fs.writeFileSync(d+'/metadata.json', JSON.stringify({data_version:'ci-stub',banks:[],platforms:[],payment_methods:[],categories:[],booking_channels:[],airports:[],availability_start:'2000-01-01',availability_end:'2099-12-31',dataset_last_updated_at:'2000-01-01'}));
+            if (!fs.existsSync(d+'/featureFlags.json')) fs.writeFileSync(d+'/featureFlags.json', JSON.stringify({phase2UserFeaturesEnabled:true,publicAllOffersEnabled:true,couponCodeEnabled:false,flightInternationalEnabled:false,cookieConsentEnabled:false,analyticsEnabled:true,bookingAmountComparisonEnabled:true,visitorCountEnabled:true,authEnabled:false,howItWorksEnabled:true,aboutEnabled:true,contactEnabled:true,privacyPolicyEnabled:true,termsOfServiceEnabled:true,splashScreenEnabled:false,homeEntranceAnimationEnabled:true,subscriptionsEnabled:false,userCardsEnabled:false,notificationsEnabled:false,tieredDiscountEnabled:true,instagramEnabled:false,youtubeEnabled:false}));
+            console.log('Created stub files for missing generated data');
           "
 
       - name: Lint
