@@ -23,6 +23,8 @@ const flags = (value: boolean): FeatureFlags => ({
   userCardsEnabled: value,
   notificationsEnabled: value,
   tieredDiscountEnabled: value,
+  instagramEnabled: value,
+  youtubeEnabled: value,
 });
 
 const allFalse = {
@@ -32,6 +34,7 @@ const allFalse = {
   about: false, contact: false, homeEntranceAnimation: false, howItWorks: false,
   privacyPolicy: false, splashScreen: false, termsOfService: false,
   subscriptions: false, userCards: false, notifications: false, tieredDiscount: false,
+  instagram: false, youtube: false,
 };
 
 const allTrue = {
@@ -41,6 +44,7 @@ const allTrue = {
   about: true, contact: true, homeEntranceAnimation: true, howItWorks: true,
   privacyPolicy: true, splashScreen: true, termsOfService: true,
   subscriptions: true, userCards: true, notifications: true, tieredDiscount: true,
+  instagram: true, youtube: true,
 };
 
 describe("final feature configuration", () => {
