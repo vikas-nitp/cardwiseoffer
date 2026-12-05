@@ -52,6 +52,8 @@ function formatValidDays(days: number[]): string | null {
   return sorted.map((d) => DAY_NAMES[d]).join(" · ") + " only";
 }
 
+const REDUNDANT_NOTE_RE =
+  /no card|required|new users?|selected .*cards?|partial evidence|unverified|draft|hidden|inactive|expired|app only|website only|expires\s+\d+|valid\s+(mon|tue|wed|thu|fri|sat|sun)/i;
 
 const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = false, userFareProvided = false, searchDate, onExpand }: OfferCardProps) => {
   const { flags } = useFeatureFlags();
@@ -96,6 +98,9 @@ const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = fa
   const isNoCostEmi = /no[\s-]*cost[\s-]*emi|interest[\s-]*free/i.test(offer.offerTitle);
   const hasEmi = !!(offer.couponCode && /EMI/i.test(offer.couponCode)) || /\bemi\b/i.test(offer.offerTitle);
   const emiLabel = hasEmi ? (isNoCostEmi ? "No Cost EMI" : "EMI") : null;
+  const visibleNotes = offer.eligibilityNotes
+    .filter((note) => !REDUNDANT_NOTE_RE.test(note))
+    .slice(0, 2);
   const cardAriaLabel = isNoCard
     ? `Platform Offer on ${offer.platformName}: ${savingsLabel(offer)}`
     : `${offer.bankDisplay ?? offer.bank} offer on ${offer.platformName}: ${savingsLabel(offer)}`;
@@ -113,6 +118,7 @@ const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = fa
       )}
     >
       {/* Shimmer overlay — self-contained with its own overflow:hidden so the card itself stays unclipped */}
+      <div aria-hidden="true" className="card-shimmer-overlay" />
       {/* Header: label badge + channel tag */}
       <div className="px-4 pt-4 pb-0 flex items-center justify-between gap-2">
         <span className={cn(
@@ -191,6 +197,7 @@ const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = fa
           const label = formatValidDays(offer.validDays!);
           return label ? <Condition icon={Clock} text={label} tone="warn" /> : null;
         })()}
+        {visibleNotes.map((note) => <Condition key={note} icon={Info} text={note} />)}
         {userFareProvided && offer.amountEligible === false && <Condition icon={Info} text="Below minimum booking amount" tone="warn" />}
       </div>
 
