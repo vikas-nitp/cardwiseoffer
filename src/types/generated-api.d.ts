@@ -354,6 +354,11 @@ export interface components {
              */
             howItWorksEnabled: boolean;
             /**
+             * Instagramenabled
+             * @default false
+             */
+            instagramEnabled: boolean;
+            /**
              * Notificationsenabled
              * @default false
              */
@@ -389,6 +394,11 @@ export interface components {
              */
             termsOfServiceEnabled: boolean;
             /**
+             * Tiereddiscountenabled
+             * @default true
+             */
+            tieredDiscountEnabled: boolean;
+            /**
              * Usercardsenabled
              * @default false
              */
@@ -398,6 +408,11 @@ export interface components {
              * @default false
              */
             visitorCountEnabled: boolean;
+            /**
+             * Youtubeenabled
+             * @default false
+             */
+            youtubeEnabled: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -499,7 +514,7 @@ export interface components {
             eligibility_notes: string[];
             /**
              * Evidence Status
-             * @description Curation confidence level: VERIFIED | PARTIAL | UNVERIFIED
+             * @description Curation confidence level: VERIFIED | UNVERIFIED
              * @example VERIFIED
              */
             evidence_status?: string | null;
@@ -546,7 +561,7 @@ export interface components {
             usage_limit?: string | null;
             /**
              * Valid Days
-             * @description Python weekday indices (0=Mon … 6=Sun) on which offer is valid; null = every day
+             * @description JS weekday indices (0=Sun … 6=Sat) on which offer is valid; null = every day
              * @example [
              *       1,
              *       2,
@@ -639,7 +654,7 @@ export interface components {
             estimated_savings: number | null;
             /**
              * Evidence Status
-             * @description Curation confidence level: VERIFIED | PARTIAL | UNVERIFIED
+             * @description Curation confidence level: VERIFIED | UNVERIFIED
              * @example VERIFIED
              */
             evidence_status?: string | null;
@@ -690,7 +705,7 @@ export interface components {
             usage_limit?: string | null;
             /**
              * Valid Days
-             * @description Python weekday indices (0=Mon … 6=Sun) on which offer is valid; null = every day
+             * @description JS weekday indices (0=Sun … 6=Sat) on which offer is valid; null = every day
              * @example [
              *       1,
              *       2,
@@ -955,9 +970,7 @@ export interface operations {
     list_cards_api_v1_user_cards_get: {
         parameters: {
             query?: never;
-            header: {
-                "X-Session-Id": string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -972,23 +985,12 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
         };
     };
     save_card_api_v1_user_cards_post: {
         parameters: {
             query?: never;
-            header: {
-                "X-Session-Id": string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -1021,9 +1023,7 @@ export interface operations {
     delete_card_api_v1_user_cards__card_id__delete: {
         parameters: {
             query?: never;
-            header: {
-                "X-Session-Id": string;
-            };
+            header?: never;
             path: {
                 card_id: string;
             };
@@ -1054,9 +1054,7 @@ export interface operations {
     get_notification_prefs_api_v1_user_notification_prefs_get: {
         parameters: {
             query?: never;
-            header: {
-                "X-Session-Id": string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -1071,23 +1069,12 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
         };
     };
     save_notification_prefs_api_v1_user_notification_prefs_post: {
         parameters: {
             query?: never;
-            header: {
-                "X-Session-Id": string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
