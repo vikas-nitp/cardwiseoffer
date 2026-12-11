@@ -364,11 +364,6 @@ export interface components {
              */
             notificationsEnabled: boolean;
             /**
-             * Phase2Userfeaturesenabled
-             * @default false
-             */
-            phase2UserFeaturesEnabled: boolean;
-            /**
              * Privacypolicyenabled
              * @default true
              */
