@@ -354,6 +354,11 @@ export interface components {
              */
             howItWorksEnabled: boolean;
             /**
+             * Instagramenabled
+             * @default false
+             */
+            instagramEnabled: boolean;
+            /**
              * Notificationsenabled
              * @default false
              */
@@ -403,6 +408,11 @@ export interface components {
              * @default false
              */
             visitorCountEnabled: boolean;
+            /**
+             * Youtubeenabled
+             * @default false
+             */
+            youtubeEnabled: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
