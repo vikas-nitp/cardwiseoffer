@@ -46,7 +46,7 @@ export function mapApiOffer(raw: ApiOffer): OfferViewModel {
     id: raw.offer_id,
     label:
       (displayKind && labelByKind[displayKind]) ??
-      (raw.bank_id ? `${raw.bank_name ?? raw.bank_id} Offer` : `${raw.platform_name} Offer`),
+      (raw.bank_id ? `${raw.bank_name ?? raw.bank_id} Offer` : "Platform Offer"),
     bank: raw.bank_id ?? null,
     bankDisplay: raw.bank_name ?? raw.bank_id ?? null,
     cardName: raw.payment_method === "NO_CARD" ? null : raw.card_name ?? null,

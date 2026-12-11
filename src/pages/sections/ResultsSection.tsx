@@ -27,6 +27,7 @@ function decorateResults(offers: OfferViewModel[], hasUserFare: boolean) {
 
   return offers.map((offer) => {
     const isDefault = offer.label.includes("Default");
+    const isPlatformOnly = offer.bank === null || offer.label === "Platform Offer";
     const isSelected = offer.label === "Selected" || offer.label === "Selected Alt";
     const typeStr = offer.paymentMethod === "CREDIT" ? "Credit" : offer.paymentMethod === "DEBIT" ? "Debit" : null;
 
@@ -45,6 +46,7 @@ function decorateResults(offers: OfferViewModel[], hasUserFare: boolean) {
     const variant = (
       offer.label === "Best Offer" || offer.label === "Selected" ? "primary"
       : offer.label === "Selected Alt" || offer.label === "Better Alternative" ? "highlight"
+      : isPlatformOnly ? "neutral"
       : "default"
     ) as "primary" | "highlight" | "default" | "neutral";
 
