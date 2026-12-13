@@ -7,6 +7,7 @@ import { isAllowed } from "@/domain/platformUrlBuilder";
 import { buildAffiliateUrl } from "@/domain/affiliateLinks";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
+import { analytics } from "@/services/analytics";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "highlight" | "default" | "neutral";
@@ -231,7 +232,21 @@ const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = fa
               v.cta === "muted" && "hover:border-primary/40 hover:bg-primary/5 hover:text-primary",
             )}
           >
-            <a href={ctaHref} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+            <a
+              href={ctaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.stopPropagation();
+                analytics.track("offer_click", {
+                  bank: offer.bank ?? "no_card",
+                  platform: offer.platform,
+                  discount_type: offer.discountType,
+                  discount_value: offer.discountValue,
+                  variant,
+                });
+              }}
+            >
               Continue to {offer.platformName}
               <ExternalLink className="w-3.5 h-3.5" />
             </a>

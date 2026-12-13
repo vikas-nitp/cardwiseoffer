@@ -39,7 +39,7 @@ const Index = () => {
   );
 
   const {
-    searchState, formDate, searchResults, strip7days,
+    searchState, formDate, searchResults, strip7days, offerHints,
     searchLoading, searchError,
     handleSearch, handleDateChange,
   } = useOfferSearch();
@@ -101,6 +101,7 @@ const Index = () => {
                 searchError={searchError}
                 searchResults={searchResults}
                 strip7days={strip7days}
+                offerHints={offerHints}
                 onDateChange={handleDateChange}
                 onEditSearch={() => setActiveSection("home")}
               />

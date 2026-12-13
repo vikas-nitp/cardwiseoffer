@@ -58,7 +58,8 @@ export function isOfferCatalogEligible(
     isOfferActive(offer, date);
 }
 
-export function validityLabel(offer: Pick<OfferViewModel, "validFrom" | "expiryDate">, now = startOfToday()): string {
+export function validityLabel(offer: Pick<OfferViewModel, "validFrom" | "expiryDate" | "isOpenEnded">, now = startOfToday()): string {
+  if ((offer as { isOpenEnded?: boolean }).isOpenEnded) return "No fixed expiry";
   if (isOfferExpired(offer, now)) return "Expired";
   const from = _parseDate(offer.validFrom);
   const to = _parseDate(offer.expiryDate);

@@ -1,5 +1,6 @@
 import type { CityOption } from "@/components/CityAutocomplete";
 import type { OfferViewModel } from "@/types/offer";
+import type { CardHint } from "@/domain/offerHints";
 
 export interface StripDayEntry {
   date: string;
@@ -10,6 +11,8 @@ export interface StripDayEntry {
 export interface OfferSearchResult {
   offers: OfferViewModel[];
   strip7days: StripDayEntry[];
+  /** Per-bank hints for selected banks that returned no offers. Absent in API mode. */
+  hints?: CardHint[];
 }
 
 export interface OfferRepository {

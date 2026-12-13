@@ -71,6 +71,7 @@ export function savingsLabel(offer: OfferViewModel): string {
   if (offer.discountType === "FLAT") {
     const amt = estimateSavings(offer);
     if (amt <= 0) return "Offer available";
+    if ((offer as { isUpTo?: boolean }).isUpTo) return `Up to ₹${amt.toLocaleString()} off`;
     return `Flat ₹${amt.toLocaleString()} off`;
   }
   // PERCENT

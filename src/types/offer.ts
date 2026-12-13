@@ -60,5 +60,7 @@ export interface OfferViewModel {
   priorityScore: number;
   lastUpdatedAt?: string;
   evidenceStatus?: string;   // "VERIFIED" | "UNVERIFIED" | absent = treat as verified
+  isOpenEnded?: boolean;     // true = no fixed expiry; expiryDate is a synthetic 30-day rolling window
+  isUpTo?: boolean;          // true = discountValue is a cap ("up to ₹X"), not a guaranteed flat amount
 }
 
