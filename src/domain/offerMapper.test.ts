@@ -94,7 +94,7 @@ describe("mapApiOffer", () => {
 
     it("labels null-bank offers using platform name", () => {
       const vm = mapApiOffer(apiOffer({ bank_id: null, bank_name: null }));
-      expect(vm.label).toBe("MakeMyTrip Offer");
+      expect(vm.label).toBe("Platform Offer");
     });
   });
 
