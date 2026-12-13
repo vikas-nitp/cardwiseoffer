@@ -7,6 +7,14 @@ export type PaymentMethod = "CREDIT" | "DEBIT" | "NO_CARD";
 export type DiscountType = "FLAT" | "PERCENT" | "CASHBACK";
 export type SourceType = "demo_excel" | "api";
 
+export interface DiscountTier {
+  minAmount: number;
+  maxAmount?: number | null;
+  discountType: DiscountType;
+  discountValue: number;
+  maxDiscount?: number | null;
+}
+
 export interface OfferViewModel {
   id: string;
   label: string;
@@ -35,6 +43,7 @@ export interface OfferViewModel {
   maxDiscount?: number;
   minTransaction?: number;
 
+  discountTiers?: DiscountTier[] | null;
   couponCode?: string | null;
   validFrom: string;           // ISO yyyy-MM-dd
   expiryDate: string;          // ISO yyyy-MM-dd

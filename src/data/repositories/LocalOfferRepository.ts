@@ -10,12 +10,12 @@ import { isOfferEligible, isOfferCatalogEligible } from "@/domain/offerValidity"
 import { rankAndLabelOffers } from "@/domain/offerRanking";
 import { DATE_STRIP_NO_OFFERS_LABEL } from "@/constants";
 import { buildFlightSearchUrl, platformHomeUrl } from "@/domain/platformUrlBuilder";
-import { estimateSavings } from "@/domain/offerCalculation";
+import { estimateSavings, estimateSavingsTiered } from "@/domain/offerCalculation";
 import offersJson from "@/data/generated/offers.json";
 import featureFlags from "@/data/generated/featureFlags.json";
 import type { OfferRepository, OfferSearchResult, StripDayEntry } from "./OfferRepository";
 
-type BundleOffer = ApiOffer & { is_active?: boolean; publish_status?: string };
+type BundleOffer = ApiOffer & { is_active?: boolean; publish_status?: string; priority_score?: number };
 
 // The bundle holds every accepted row; serve only what the backend would publish.
 const ALL_OFFERS: OfferViewModel[] = (offersJson as unknown as BundleOffer[])
@@ -23,10 +23,10 @@ const ALL_OFFERS: OfferViewModel[] = (offersJson as unknown as BundleOffer[])
   .filter((raw) => raw.publish_status === undefined || raw.publish_status === "READY")
   .filter((raw) => raw.evidence_status === undefined || raw.evidence_status === "VERIFIED")
   .filter((raw) => featureFlags.FF_FLIGHT_INTERNATIONAL || raw.category !== "FLIGHT_INTERNATIONAL")
-  .map(mapApiOffer)
-  .map((offer) => ({
-    ...offer,
-    couponCode: featureFlags.FF_COUPON_CODE ? offer.couponCode : null,
+  .map((raw) => ({
+    ...mapApiOffer(raw),
+    priorityScore: raw.priority_score ?? 0,
+    couponCode: featureFlags.FF_COUPON_CODE ? (raw.coupon_code ?? null) : null,
   }));
 
 function attachRouteUrls(offers: OfferViewModel[], from: string, to: string, date: string): OfferViewModel[] {
@@ -56,7 +56,8 @@ export function searchLocalOffers(
   const compared = active.map((offer) => {
     if (bookingAmount === undefined) return { ...offer, amountEligible: null, comparisonText: null };
     const amountEligible = !offer.minTransaction || bookingAmount >= offer.minTransaction;
-    const estimated = amountEligible ? estimateSavings(offer, bookingAmount) : undefined;
+    const calc = featureFlags.FF_TIERED_DISCOUNT ? estimateSavingsTiered : estimateSavings;
+    const estimated = amountEligible ? calc(offer, bookingAmount) : undefined;
     return {
       ...offer,
       amountEligible,
@@ -92,7 +93,8 @@ export function searchLocalOffers(
       if (eligible.length === 0) {
         displayText = DATE_STRIP_NO_OFFERS_LABEL;
       } else {
-        const best = Math.max(...eligible.map((offer) => estimateSavings(offer, dayFare)));
+        const calcStrip = featureFlags.FF_TIERED_DISCOUNT ? estimateSavingsTiered : estimateSavings;
+        const best = Math.max(...eligible.map((offer) => calcStrip(offer, dayFare)));
         displayText = `Save ₹${best.toLocaleString()}`;
       }
       return { date: isoDate, displayText, dayFare };
@@ -116,6 +118,7 @@ export function searchLocalOffers(
 }
 
 export function getLocalOffers(): OfferViewModel[] {
+  if (!featureFlags.FF_PUBLIC_ALL_OFFERS) return [];
   const active = ALL_OFFERS.filter((o) => isOfferCatalogEligible(o));
   const sorted = [...active].sort((a, b) => b.savings - a.savings || b.priorityScore - a.priorityScore);
   return attachCatalogUrls(sorted);

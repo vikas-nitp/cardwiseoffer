@@ -1,7 +1,7 @@
 import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { APP_NAME, SUPPORT_EMAIL, DISCLAIMER_TEXT } from "@/constants";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import LegalSection from "@/components/LegalSection";
 
 const Section = LegalSection;

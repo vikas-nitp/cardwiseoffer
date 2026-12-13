@@ -1,7 +1,7 @@
 import { Check, ChevronDown, Search, X, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useRef, useEffect, useMemo } from "react";
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 const PAYMENT_METHOD_IDS = ["CREDIT", "DEBIT", "NO_CARD"] as const;
 const PAYMENT_DISPLAY: Record<string, string> = {
   CREDIT: "Credit Card",

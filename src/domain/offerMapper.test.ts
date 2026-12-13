@@ -178,6 +178,30 @@ describe("mapLocalOffer", () => {
   });
 });
 
+describe("mapApiOffer discount_tiers", () => {
+  it("maps discount_tiers array to discountTiers with camelCase fields", () => {
+    const raw = apiOffer({
+      discount_tiers: [
+        { min_amount: 5000, max_amount: 9999, discount_type: "FLAT", discount_value: 500, max_discount: null },
+        { min_amount: 10000, max_amount: null, discount_type: "PERCENT", discount_value: 10, max_discount: 1500 },
+      ],
+    });
+    const vm = mapApiOffer(raw);
+    expect(vm.discountTiers).toHaveLength(2);
+    expect(vm.discountTiers![0]).toEqual({ minAmount: 5000, maxAmount: 9999, discountType: "FLAT", discountValue: 500, maxDiscount: null });
+    expect(vm.discountTiers![1]).toEqual({ minAmount: 10000, maxAmount: null, discountType: "PERCENT", discountValue: 10, maxDiscount: 1500 });
+  });
+
+  it("maps null discount_tiers to null", () => {
+    expect(mapApiOffer(apiOffer({ discount_tiers: null })).discountTiers).toBeNull();
+  });
+
+  it("maps missing discount_tiers field to null", () => {
+    // apiOffer() does not include discount_tiers
+    expect(mapApiOffer(apiOffer()).discountTiers).toBeNull();
+  });
+});
+
 describe("mapApiOffer cashback savings", () => {
   const base = {
     offer_id: "X", platform_id: "MAKEMYTRIP", platform_name: "MakeMyTrip", offer_title: "t",

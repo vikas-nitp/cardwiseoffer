@@ -3,9 +3,9 @@ import SearchCard from "@/components/SearchCard";
 import type { CityOption } from "@/components/CityAutocomplete";
 import type { SearchState } from "@/hooks/useOfferSearch";
 import { TRUST_LABELS, APP_HERO_SUBTITLE } from "@/constants";
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 import { useVisitorCount } from "@/hooks/useVisitorCount";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 const animatedContainer = {
   hidden: {},

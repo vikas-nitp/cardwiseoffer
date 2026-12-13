@@ -4,7 +4,7 @@ import { repoFetchAllOffersPage, isLocalMode } from "@/services/dataRepo";
 import { filterCatalogueOffers } from "@/domain/offerFiltering";
 import { analytics } from "@/services/analytics";
 import { log } from "@/lib/logger";
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 
 export function useAllOffers(isActive: boolean, publicAllOffersEnabled: boolean) {
   const { meta } = useMeta();

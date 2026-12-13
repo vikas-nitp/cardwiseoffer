@@ -1,4 +1,27 @@
-import type { OfferViewModel } from "@/types/offer";
+import type { DiscountTier, OfferViewModel } from "@/types/offer";
+
+function findTier(tiers: DiscountTier[], amount: number): DiscountTier | undefined {
+  return tiers.find((t) => amount >= t.minAmount && (t.maxAmount == null || amount <= t.maxAmount));
+}
+
+function savingsFromTier(tier: DiscountTier, bookingAmount: number): number {
+  const raw =
+    tier.discountType === "FLAT"
+      ? tier.discountValue
+      : (bookingAmount * tier.discountValue) / 100;
+  const capped = tier.maxDiscount != null ? Math.min(raw, tier.maxDiscount) : raw;
+  return Math.min(Math.max(capped, 0), bookingAmount);
+}
+
+/** Tier-aware savings estimate. Falls back to flat `estimateSavings` when no tiers or no match. */
+export function estimateSavingsTiered(offer: OfferViewModel, fareAmount: number): number {
+  if (offer.discountTiers?.length) {
+    const tier = findTier(offer.discountTiers, fareAmount);
+    if (!tier) return 0; // amount outside all tier ranges
+    return Math.round(savingsFromTier(tier, fareAmount));
+  }
+  return estimateSavings(offer, fareAmount);
+}
 
 /**
  * Estimated savings for a given (optional) fare.

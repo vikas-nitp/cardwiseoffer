@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { estimateSavings, savingsLabel } from "@/domain/offerCalculation";
+import { estimateSavings, estimateSavingsTiered, savingsLabel } from "@/domain/offerCalculation";
 import type { OfferViewModel } from "@/types/offer";
 
 const base: OfferViewModel = {
@@ -49,6 +49,78 @@ describe("estimateSavings", () => {
   it("CASHBACK flat rupee type caps at maxDiscount", () => {
     const o: OfferViewModel = { ...base, discountType: "CASHBACK", discountValue: 500, maxDiscount: 400 };
     expect(estimateSavings(o)).toBe(400);
+  });
+});
+
+describe("estimateSavingsTiered", () => {
+  it("falls back to estimateSavings when discountTiers is null", () => {
+    const o: OfferViewModel = { ...base, discountType: "PERCENT", discountValue: 10, maxDiscount: 2000, discountTiers: null };
+    expect(estimateSavingsTiered(o, 10_000)).toBe(estimateSavings(o, 10_000));
+  });
+
+  it("falls back to estimateSavings when discountTiers is empty", () => {
+    const o: OfferViewModel = { ...base, discountType: "PERCENT", discountValue: 10, maxDiscount: 2000, discountTiers: [] };
+    expect(estimateSavingsTiered(o, 10_000)).toBe(estimateSavings(o, 10_000));
+  });
+
+  it("FLAT tier: matches tier by amount range, returns flat discount", () => {
+    const o: OfferViewModel = {
+      ...base,
+      discountType: "FLAT", discountValue: 0,
+      discountTiers: [
+        { minAmount: 5000, maxAmount: 9999, discountType: "FLAT", discountValue: 500, maxDiscount: null },
+        { minAmount: 10000, maxAmount: null, discountType: "FLAT", discountValue: 1000, maxDiscount: null },
+      ],
+    };
+    expect(estimateSavingsTiered(o, 7000)).toBe(500);
+    expect(estimateSavingsTiered(o, 10000)).toBe(1000);
+  });
+
+  it("PERCENT tier: applies percentage with cap", () => {
+    const o: OfferViewModel = {
+      ...base,
+      discountType: "PERCENT", discountValue: 0,
+      discountTiers: [
+        { minAmount: 5000, maxAmount: null, discountType: "PERCENT", discountValue: 10, maxDiscount: 1500 },
+      ],
+    };
+    expect(estimateSavingsTiered(o, 8000)).toBe(800);   // 10% of 8000 < cap
+    expect(estimateSavingsTiered(o, 20000)).toBe(1500); // 10% of 20000 → capped
+  });
+
+  it("amount below all tier minAmounts returns 0", () => {
+    const o: OfferViewModel = {
+      ...base,
+      discountTiers: [
+        { minAmount: 10000, maxAmount: null, discountType: "FLAT", discountValue: 1000, maxDiscount: null },
+      ],
+    };
+    expect(estimateSavingsTiered(o, 5000)).toBe(0);
+  });
+
+  it("amount in a gap between tiers returns 0", () => {
+    const o: OfferViewModel = {
+      ...base,
+      discountTiers: [
+        { minAmount: 5000, maxAmount: 9999, discountType: "FLAT", discountValue: 500, maxDiscount: null },
+        { minAmount: 15000, maxAmount: null, discountType: "FLAT", discountValue: 1500, maxDiscount: null },
+      ],
+    };
+    expect(estimateSavingsTiered(o, 12000)).toBe(0);
+  });
+
+  it("picks the first matching tier when ranges are non-overlapping", () => {
+    const o: OfferViewModel = {
+      ...base,
+      discountTiers: [
+        { minAmount: 5000, maxAmount: 9999, discountType: "FLAT", discountValue: 500, maxDiscount: null },
+        { minAmount: 10000, maxAmount: 19999, discountType: "FLAT", discountValue: 1000, maxDiscount: null },
+        { minAmount: 20000, maxAmount: null, discountType: "FLAT", discountValue: 2000, maxDiscount: null },
+      ],
+    };
+    expect(estimateSavingsTiered(o, 5000)).toBe(500);
+    expect(estimateSavingsTiered(o, 15000)).toBe(1000);
+    expect(estimateSavingsTiered(o, 25000)).toBe(2000);
   });
 });
 

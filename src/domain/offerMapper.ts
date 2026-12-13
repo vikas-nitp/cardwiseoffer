@@ -1,5 +1,5 @@
 import type { components } from "@/types/generated-api";
-import type { OfferViewModel } from "@/types/offer";
+import type { DiscountTier, OfferViewModel } from "@/types/offer";
 import { platformHomeUrl } from "@/domain/platformUrlBuilder";
 
 export interface LocalRawOffer {
@@ -74,6 +74,17 @@ export function mapApiOffer(raw: ApiOffer): OfferViewModel {
     discountValue,
     maxDiscount,
     minTransaction: raw.min_transaction == null ? undefined : Number(raw.min_transaction),
+    discountTiers: "discount_tiers" in raw && Array.isArray(raw.discount_tiers)
+      ? (raw.discount_tiers as Array<{ min_amount: number; max_amount?: number | null; discount_type: string; discount_value: number; max_discount?: number | null }>).map(
+          (t): DiscountTier => ({
+            minAmount: Number(t.min_amount),
+            maxAmount: t.max_amount == null ? null : Number(t.max_amount),
+            discountType: t.discount_type as DiscountTier["discountType"],
+            discountValue: Number(t.discount_value),
+            maxDiscount: t.max_discount == null ? null : Number(t.max_discount),
+          })
+        )
+      : null,
     couponCode: raw.coupon_code ?? null,
     validFrom: raw.valid_from,
     expiryDate: raw.expiry_date,

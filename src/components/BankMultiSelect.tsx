@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { CreditCard, Search, Check, LogIn } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 import { MAX_BANK_FILTERS } from "@/constants";
 
 interface BankMultiSelectProps {

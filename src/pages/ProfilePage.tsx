@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft, CreditCard, Trash2, Plus, Loader2, AlertCircle } from "lucide-react";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 import { useAuth } from "@/contexts/AuthContext";
 import { APP_NAME } from "@/constants";

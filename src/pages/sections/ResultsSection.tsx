@@ -11,7 +11,7 @@ import type { SearchState } from "@/hooks/useOfferSearch";
 import type { OfferViewModel } from "@/types/offer";
 import { DATE_STRIP_NO_OFFERS_LABEL } from "@/constants";
 import { cn } from "@/lib/utils";
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 
 type PayFilter = "all" | "CREDIT" | "DEBIT";
 

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useState, type ReactNode } from "react";
 import generatedFlags from "@/data/generated/featureFlags.json";
 import type { components } from "@/types/generated-api";
 import { getDataMode } from "@/config/dataMode";
@@ -17,13 +17,7 @@ interface FeatureFlagContextValue {
   refetch: () => Promise<void>;
 }
 
-const FeatureFlagContext = createContext<FeatureFlagContextValue | null>(null);
-
-export const useFeatureFlags = () => {
-  const value = useContext(FeatureFlagContext);
-  if (!value) throw new Error("useFeatureFlags must be used within FeatureFlagProvider");
-  return value;
-};
+export const FeatureFlagContext = createContext<FeatureFlagContextValue | null>(null);
 
 export const FeatureFlagProvider = ({ children }: { children: ReactNode }) => {
   const local = getDataMode() === "local";

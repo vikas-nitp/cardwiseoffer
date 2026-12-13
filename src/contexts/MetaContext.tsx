@@ -6,7 +6,7 @@
  * This ensures frontend stays in sync with Excel data.
  */
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useState, useEffect, ReactNode } from "react";
 import { log } from "@/lib/logger";
 import metadataJson from "@/data/generated/metadata.json";
 import { getDataMode } from "@/config/dataMode";
@@ -91,15 +91,7 @@ interface MetaContextValue {
   getAirportByCode: (code: string) => AirportMeta | undefined;
 }
 
-const MetaContext = createContext<MetaContextValue | null>(null);
-
-export const useMeta = () => {
-  const ctx = useContext(MetaContext);
-  if (!ctx) {
-    throw new Error("useMeta must be used within MetaProvider");
-  }
-  return ctx;
-};
+export const MetaContext = createContext<MetaContextValue | null>(null);
 
 // ── Provider ───────────────────────────────────────────────────────
 interface MetaProviderProps {

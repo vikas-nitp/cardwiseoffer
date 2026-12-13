@@ -36,6 +36,7 @@ const HOMES: Record<string, string> = {
   PAYTM: "https://tickets.paytm.com/flights/",
   "Air India": "https://www.airindia.com/",
   AIR_INDIA: "https://www.airindia.com/",
+  AIRINDIA: "https://www.airindia.com/",
   IndiGo: "https://www.goindigo.in/",
   INDIGO: "https://www.goindigo.in/",
   SpiceJet: "https://www.spicejet.com/",
@@ -76,6 +77,7 @@ export function buildFlightSearchUrl(platform: string, ctx: FlightSearchContext)
       break;
     case "Air India":
     case "AIR_INDIA":
+    case "AIRINDIA":
       url = `https://www.airindia.com/in/en/flight-booking/search-flights.html?type=OW&orig=${from}&dest=${to}&depDate=${date}&pax=1`;
       break;
     case "IndiGo":
