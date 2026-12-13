@@ -22,11 +22,11 @@ const ALL_OFFERS: OfferViewModel[] = (offersJson as unknown as BundleOffer[])
   .filter((raw) => raw.is_active !== false)
   .filter((raw) => raw.publish_status === undefined || raw.publish_status === "READY")
   .filter((raw) => raw.evidence_status === undefined || raw.evidence_status === "VERIFIED")
-  .filter((raw) => featureFlags.flightInternationalEnabled || raw.category !== "FLIGHT_INTERNATIONAL")
+  .filter((raw) => featureFlags.FF_FLIGHT_INTERNATIONAL || raw.category !== "FLIGHT_INTERNATIONAL")
   .map(mapApiOffer)
   .map((offer) => ({
     ...offer,
-    couponCode: featureFlags.couponCodeEnabled ? offer.couponCode : null,
+    couponCode: featureFlags.FF_COUPON_CODE ? offer.couponCode : null,
   }));
 
 function attachRouteUrls(offers: OfferViewModel[], from: string, to: string, date: string): OfferViewModel[] {
@@ -48,7 +48,7 @@ export function searchLocalOffers(
   selectedBanks: string[],
   bookingAmount?: number
 ): { offers: OfferViewModel[]; strip7days: StripDayEntry[] } {
-  if (bookingAmount !== undefined && !featureFlags.bookingAmountComparisonEnabled) {
+  if (bookingAmount !== undefined && !featureFlags.FF_BOOKING_AMOUNT_COMPARISON) {
     throw new Error("BOOKING_COMPARISON_DISABLED");
   }
   const dateStr = format(date, "yyyy-MM-dd");
@@ -81,7 +81,7 @@ export function searchLocalOffers(
 
     let displayText: string;
 
-    if (bookingAmount !== undefined && featureFlags.bookingAmountComparisonEnabled) {
+    if (bookingAmount !== undefined && featureFlags.FF_BOOKING_AMOUNT_COMPARISON) {
       // Strip shows MARKET-BEST savings across ALL active offers (not just selected banks).
       // Tiles still filter by selected banks — strip is a market-wide indicator.
       // User's fare applies as-is to every day — day factors are only for the no-fare simulation.

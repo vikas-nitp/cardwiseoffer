@@ -301,118 +301,50 @@ export interface components {
         };
         /** FeatureFlagsResponse */
         FeatureFlagsResponse: {
-            /**
-             * Aboutenabled
-             * @default true
-             */
-            aboutEnabled: boolean;
-            /**
-             * Analyticsenabled
-             * @default true
-             */
-            analyticsEnabled: boolean;
-            /**
-             * Authenabled
-             * @default false
-             */
-            authEnabled: boolean;
-            /**
-             * Bookingamountcomparisonenabled
-             * @default false
-             */
-            bookingAmountComparisonEnabled: boolean;
+            /** @default true */
+            FF_ABOUT: boolean;
+            /** @default true */
+            FF_ANALYTICS: boolean;
+            /** @default false */
+            FF_AUTH: boolean;
+            /** @default false */
+            FF_BOOKING_AMOUNT_COMPARISON: boolean;
             /** Config Version */
             config_version: string;
-            /**
-             * Contactenabled
-             * @default true
-             */
-            contactEnabled: boolean;
-            /**
-             * Cookieconsentenabled
-             * @default false
-             */
-            cookieConsentEnabled: boolean;
-            /**
-             * Couponcodeenabled
-             * @default false
-             */
-            couponCodeEnabled: boolean;
-            /**
-             * Flightinternationalenabled
-             * @default false
-             */
-            flightInternationalEnabled: boolean;
-            /**
-             * Homeentranceanimationenabled
-             * @default true
-             */
-            homeEntranceAnimationEnabled: boolean;
-            /**
-             * Howitworksenabled
-             * @default true
-             */
-            howItWorksEnabled: boolean;
-            /**
-             * Instagramenabled
-             * @default false
-             */
-            instagramEnabled: boolean;
-            /**
-             * Notificationsenabled
-             * @default false
-             */
-            notificationsEnabled: boolean;
-            /**
-             * Phase2Userfeaturesenabled
-             * @default false
-             */
-            phase2UserFeaturesEnabled: boolean;
-            /**
-             * Privacypolicyenabled
-             * @default true
-             */
-            privacyPolicyEnabled: boolean;
-            /**
-             * Publicalloffersenabled
-             * @default true
-             */
-            publicAllOffersEnabled: boolean;
-            /**
-             * Splashscreenenabled
-             * @default false
-             */
-            splashScreenEnabled: boolean;
-            /**
-             * Subscriptionsenabled
-             * @default false
-             */
-            subscriptionsEnabled: boolean;
-            /**
-             * Termsofserviceenabled
-             * @default true
-             */
-            termsOfServiceEnabled: boolean;
-            /**
-             * Tiereddiscountenabled
-             * @default true
-             */
-            tieredDiscountEnabled: boolean;
-            /**
-             * Usercardsenabled
-             * @default false
-             */
-            userCardsEnabled: boolean;
-            /**
-             * Visitorcountenabled
-             * @default false
-             */
-            visitorCountEnabled: boolean;
-            /**
-             * Youtubeenabled
-             * @default false
-             */
-            youtubeEnabled: boolean;
+            /** @default true */
+            FF_CONTACT: boolean;
+            /** @default false */
+            FF_COOKIE_CONSENT: boolean;
+            /** @default false */
+            FF_COUPON_CODE: boolean;
+            /** @default false */
+            FF_FLIGHT_INTERNATIONAL: boolean;
+            /** @default true */
+            FF_HOME_ENTRANCE_ANIMATION: boolean;
+            /** @default true */
+            FF_HOW_IT_WORKS: boolean;
+            /** @default false */
+            FF_INSTAGRAM: boolean;
+            /** @default false */
+            FF_NOTIFICATIONS: boolean;
+            /** @default true */
+            FF_PRIVACY_POLICY: boolean;
+            /** @default true */
+            FF_PUBLIC_ALL_OFFERS: boolean;
+            /** @default false */
+            FF_SPLASH_SCREEN: boolean;
+            /** @default false */
+            FF_SUBSCRIPTIONS: boolean;
+            /** @default true */
+            FF_TERMS_OF_SERVICE: boolean;
+            /** @default true */
+            FF_TIERED_DISCOUNT: boolean;
+            /** @default false */
+            FF_USER_CARDS: boolean;
+            /** @default false */
+            FF_VISITOR_COUNT: boolean;
+            /** @default false */
+            FF_YOUTUBE: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

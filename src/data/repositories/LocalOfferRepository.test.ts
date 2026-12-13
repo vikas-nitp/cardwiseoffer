@@ -7,12 +7,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // ── mock featureFlags ─────────────────────────────────────────────────────────
 vi.mock("@/data/generated/featureFlags.json", () => ({
   default: {
-    phase2UserFeaturesEnabled: false,
-    publicAllOffersEnabled: true,
-    couponCodeEnabled: false,
-    analyticsEnabled: false,
-    bookingAmountComparisonEnabled: true,
-    visitorCountEnabled: false,
+    FF_PUBLIC_ALL_OFFERS: true,
+    FF_COUPON_CODE: false,
+    FF_ANALYTICS: false,
+    FF_BOOKING_AMOUNT_COMPARISON: true,
+    FF_VISITOR_COUNT: false,
+    FF_FLIGHT_INTERNATIONAL: false,
+    FF_TIERED_DISCOUNT: false,
   },
 }));
 

@@ -12,7 +12,7 @@ import CookieConsent from "@/components/CookieConsent";
 
 const ConditionalCookieConsent = () => {
   const { flags } = useFeatureFlags();
-  return flags.cookieConsentEnabled ? <CookieConsent /> : null;
+  return flags.FF_COOKIE_CONSENT ? <CookieConsent /> : null;
 };
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";

@@ -8,7 +8,7 @@ const Section = LegalSection;
 
 const PrivacyPolicy = () => {
   const { flags } = useFeatureFlags();
-  if (!flags.privacyPolicyEnabled) return <Navigate to="/" replace />;
+  if (!flags.FF_PRIVACY_POLICY) return <Navigate to="/" replace />;
   return (
   <div className="min-h-screen bg-background">
     <div className="max-w-2xl mx-auto px-5 py-10">
