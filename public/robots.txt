@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://cardsage.in/sitemap.xml
+Sitemap: https://cardoptimal.in/sitemap.xml
