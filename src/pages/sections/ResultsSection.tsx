@@ -9,6 +9,8 @@ import OfferCard from "@/components/OfferCard";
 import OfferDetailModal from "@/components/OfferDetailModal";
 import type { SearchState } from "@/hooks/useOfferSearch";
 import type { OfferViewModel } from "@/types/offer";
+import type { CardHint } from "@/domain/offerHints";
+import { hintMessage } from "@/domain/offerHints";
 import { DATE_STRIP_NO_OFFERS_LABEL } from "@/constants";
 import { cn } from "@/lib/utils";
 import { useMeta } from "@/hooks/useMeta";
@@ -124,13 +126,14 @@ interface ResultsSectionProps {
   searchError: string | null;
   searchResults: OfferViewModel[];
   strip7days: StripDay[];
+  offerHints?: CardHint[];
   onDateChange: (date: Date) => void;
   onEditSearch: () => void;
 }
 
 const ResultsSection = ({
   searchState, searchLoading, searchError,
-  searchResults, strip7days, onDateChange, onEditSearch,
+  searchResults, strip7days, offerHints, onDateChange, onEditSearch,
 }: ResultsSectionProps) => {
   const { getBankDisplayName, meta } = useMeta();
   const [payFilter, setPayFilter] = useState<PayFilter>("all");
@@ -224,12 +227,18 @@ const ResultsSection = ({
         )}
         {banksWithNoOffers.length > 0 && searchResults.length > 0 && (
           <div className={cn(center, "mb-4 space-y-2")}>
-            {banksWithNoOffers.map((bank) => (
-              <div key={bank} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-muted/40 border border-border/30 text-[12px] text-muted-foreground">
-                <Info className="w-3.5 h-3.5 shrink-0 text-muted-foreground/60" />
-                <span>No {getBankDisplayName(bank)} offers available on {format(searchState.date, "dd MMM")} — try a different date</span>
-              </div>
-            ))}
+            {banksWithNoOffers.map((bank) => {
+              const hint = offerHints?.find((h) => h.bank === bank);
+              const msg = hint
+                ? hintMessage(hint, getBankDisplayName(bank), searchState.date)
+                : `No ${getBankDisplayName(bank)} offers on ${format(searchState.date, "d MMM")} — try a different date`;
+              return (
+                <div key={bank} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-muted/40 border border-border/30 text-[12px] text-muted-foreground">
+                  <Info className="w-3.5 h-3.5 shrink-0 text-muted-foreground/60" />
+                  <span>{msg}</span>
+                </div>
+              );
+            })}
           </div>
         )}
         {searchResults.length === 0 ? (

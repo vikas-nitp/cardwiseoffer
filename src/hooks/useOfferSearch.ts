@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import type { CityOption } from "@/components/CityAutocomplete";
 import type { StripDay } from "@/components/DateStrip";
 import type { OfferViewModel } from "@/types/offer";
+import type { CardHint } from "@/domain/offerHints";
 import { repoSearchOffers, isLocalMode } from "@/services/dataRepo";
 import { log } from "@/lib/logger";
 import { analytics } from "@/services/analytics";
@@ -20,6 +21,7 @@ export function useOfferSearch() {
   const [formDate, setFormDate] = useState<Date | null>(null); // date typed in the form, not strip-navigated
   const [searchResults, setSearchResults] = useState<OfferViewModel[]>([]);
   const [strip7days, setStrip7days] = useState<StripDay[]>([]);
+  const [offerHints, setOfferHints] = useState<CardHint[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
@@ -36,11 +38,13 @@ export function useOfferSearch() {
     setSearchError(null);
     setSearchLoading(true);
     setStrip7days([]);
+    setOfferHints([]);
     try {
       const result = await repoSearchOffers(from, to, date, banks, false, ctrl.signal, bookingAmount);
       if (ctrl.signal.aborted) return;
       setSearchResults(result.offers);
       setStrip7days(result.strip7days);
+      setOfferHints(result.hints ?? []);
       log.info("Search completed", { offers: result.offers.length, mode: isLocalMode() ? "local" : "api" });
     } catch (err) {
       if (ctrl.signal.aborted) return;
@@ -85,6 +89,7 @@ export function useOfferSearch() {
       );
       if (ctrl.signal.aborted) return;
       setSearchResults(result.offers);
+      setOfferHints(result.hints ?? []);
     } catch (err) {
       if (ctrl.signal.aborted) return;
       log.error("Date change search failed", { error: err instanceof Error ? err.message : String(err) });
@@ -95,7 +100,7 @@ export function useOfferSearch() {
   }, [searchState, strip7days, handleSearch]);
 
   return {
-    searchState, formDate, searchResults, strip7days,
+    searchState, formDate, searchResults, strip7days, offerHints,
     searchLoading, searchError,
     handleSearch, handleDateChange,
   };

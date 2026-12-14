@@ -21,9 +21,12 @@ import generatedFlags from "@/data/generated/featureFlags.json";
 import generatedManifest from "@/data/generated/manifest.json";
 import type { FeatureFlags, OfferFilters } from "@/services/api";
 
+import type { CardHint } from "@/domain/offerHints";
+
 export interface SearchResult {
   offers: OfferViewModel[];
   strip7days: Array<{ date: string; displayText: string }>;
+  hints?: CardHint[];
 }
 
 export const isLocalMode = () => getDataMode() === "local";
@@ -48,6 +51,7 @@ export async function repoSearchOffers(
     displayText: day.display_text,
   }));
   log.info("API search ok", { offers: offers.length });
+  // hints are local-mode only; API mode falls back to generic message
   return { offers, strip7days };
 }
 
