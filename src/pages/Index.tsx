@@ -4,7 +4,7 @@ import type { ActiveSection } from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 import { useAuth } from "@/contexts/AuthContext";
 import { analytics } from "@/services/analytics";

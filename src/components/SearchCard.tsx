@@ -20,9 +20,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import CityAutocomplete, { type CityOption } from "@/components/CityAutocomplete";
 import BankMultiSelect from "@/components/BankMultiSelect";
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 import { MAX_BANK_FILTERS, MAX_BOOKING_AMOUNT } from "@/constants";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 import { useAuth } from "@/contexts/AuthContext";
 

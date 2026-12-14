@@ -2,7 +2,7 @@
 /*
 import { ShieldCheck, RefreshCw, Scale } from "lucide-react";
 import { format, parseISO } from "date-fns";
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 import { TRUST_LABELS } from "@/constants";
 
 const TrustIndicators = () => {

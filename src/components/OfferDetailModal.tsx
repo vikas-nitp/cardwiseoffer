@@ -8,7 +8,7 @@ import { validityLabel, isOfferExpired, isOfferUpcoming } from "@/domain/offerVa
 import { savingsLabel } from "@/domain/offerCalculation";
 import { isAllowed } from "@/domain/platformUrlBuilder";
 import { buildAffiliateUrl } from "@/domain/affiliateLinks";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 import { cn } from "@/lib/utils";
 

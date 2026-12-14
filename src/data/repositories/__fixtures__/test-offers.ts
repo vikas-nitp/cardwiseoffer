@@ -216,6 +216,25 @@ export const ICICI_CT_CC_HIGH = {
   priority_score: 95,
 };
 
+// Scenario: tiered PERCENT offer — two spend brackets with different savings caps
+export const TIERED_CC_OFFER = {
+  ...BASE,
+  offer_id: "TEST-TIERED-CC",
+  offer_title: "KOTAK Tiered CC Offer",
+  bank_id: "KOTAK",
+  bank_name: "Kotak Bank",
+  payment_method: "CREDIT",
+  discount_type: "PERCENT",
+  discount_value: 10,
+  max_discount: 1500,
+  min_transaction: 5000,
+  priority_score: 70,
+  discount_tiers: [
+    { min_amount: 5000, max_amount: 9999, discount_type: "PERCENT", discount_value: 8, max_discount: 600 },
+    { min_amount: 10000, max_amount: null, discount_type: "PERCENT", discount_value: 12, max_discount: 1800 },
+  ],
+};
+
 // Scenario: Monday-only offer (valid_days)
 export const MON_ONLY_CC_OFFER = {
   ...BASE,

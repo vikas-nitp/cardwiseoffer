@@ -1,6 +1,6 @@
 // DEAD CODE — not imported anywhere; remove in next cleanup pass (2026-09-20)
 /*
-import { useMeta } from "@/contexts/MetaContext";
+import { useMeta } from "@/hooks/useMeta";
 
 const SupportedSection = () => {
   const { meta, loading } = useMeta();

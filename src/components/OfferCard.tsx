@@ -5,7 +5,7 @@ import { validityLabel, isOfferExpired, isOfferUpcoming } from "@/domain/offerVa
 import { savingsLabel } from "@/domain/offerCalculation";
 import { isAllowed } from "@/domain/platformUrlBuilder";
 import { buildAffiliateUrl } from "@/domain/affiliateLinks";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 import { cn } from "@/lib/utils";
 
@@ -42,18 +42,27 @@ const ChannelIcon = ({ channel }: { channel: string }) =>
 const channelLabel = (channel: string) =>
   channel === "APP" ? "App" : channel === "WEB" ? "Web" : "Web + App";
 
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+// Backend stores valid_days with Python weekday convention: 0=Mon … 6=Sun
+const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 function formatValidDays(days: number[]): string | null {
   const sorted = [...days].sort((a, b) => a - b);
   if (sorted.length === 0 || sorted.length === 7) return null;
-  if (sorted.join() === "0,6") return "Weekends only";
-  if (sorted.join() === "1,2,3,4,5") return "Weekdays only";
+  if (sorted.join() === "5,6") return "Weekends only";
+  if (sorted.join() === "0,1,2,3,4") return "Weekdays only";
   return sorted.map((d) => DAY_NAMES[d]).join(" · ") + " only";
 }
 
 const REDUNDANT_NOTE_RE =
-  /no card|required|new users?|selected .*cards?|partial evidence|unverified|draft|hidden|inactive|expired|app only|website only|expires\s+\d+|valid\s+(mon|tue|wed|thu|fri|sat|sun)/i;
+  /no card|required|new users?|selected .*cards?|partial evidence|unverified|draft|hidden|inactive|expired|app only|website only|expires\s+\d+|valid\s+(mon|tue|wed|thu|fri|sat|sun)|what\s+(?:do\s+)?you\s+get|how do you get it|what else do you need|up to inr\b.*(?:coupon code|off\*)|dates of travel|verify card offer on|customers under this offer|users under this offer|enjoy.*discounts|exclusive deals|instant discount|use code:|t&c|select date|passenger\(|concession type|offer summary|save upto.*upi|^valid on:|the offer is valid on all days|^promo code$|minimum booking amount|wander the world|jet\. set\. travel|\d{1,2}(?:st|nd|rd|th)\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|^[A-Z0-9]{5,16}$|^expires\s+on\s*$|^domestic flights?$|^services discount$|unlock unbeatable|annual benefits worth|pack bags|save huge on travel|^no joining fee|domestic hotel|\bbank\s+credit\s+cards?\s+emi\s*$|^domestic flights?\b|^international flights?\b|^one.way domestic\b|^round.trip domestic\b|^min\. booking\b|using code:|^get up to\b|^discount on\b|^destination$|^up to\b.*(?:₹|inr\b|rs\.|off\b)|^american express\b|^booking period\b|^use code\b|\t|^inr\s+[\d,]+|^flat\s+\d|flat\s+inr\b.*off\b|^\d+%\s+(?:off|up to|discount)\b|^rs\.\s+[\d,]+|^category\b|^m(?:in|ax)imum order value$|^max discount\b|^travel period$|international hotel|^offer\b|^search flights?$|^explore offers?$|^expiry:|coupon code|^\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b|flight deal\b|\bcard offer\b|\bbank\s+offer\b|china southern|\bbank credit card$|visa debit cards?$|^about the offer|^how to avail\b|^the offer is valid only on domestic\b|^also found at:|^to\/from:|^search and choose\b|https?:\/\//i;
+
+const NOTE_MAX_CHARS = 100;
+function truncateNote(text: string): string {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (normalized.length <= NOTE_MAX_CHARS) return normalized;
+  const cut = normalized.lastIndexOf(" ", NOTE_MAX_CHARS);
+  return (cut > 50 ? normalized.slice(0, cut) : normalized.slice(0, NOTE_MAX_CHARS)) + "…";
+}
 
 const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = false, userFareProvided = false, searchDate, onExpand }: OfferCardProps) => {
   const { flags } = useFeatureFlags();
@@ -101,7 +110,8 @@ const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = fa
   const emiLabel = hasEmi ? (isNoCostEmi ? "No Cost EMI" : "EMI") : null;
   const visibleNotes = offer.eligibilityNotes
     .filter((note) => !REDUNDANT_NOTE_RE.test(note))
-    .slice(0, 2);
+    .slice(0, 2)
+    .map(truncateNote);
   const cardAriaLabel = isNoCard
     ? `Platform Offer on ${offer.platformName}: ${savingsLabel(offer)}`
     : `${offer.bankDisplay ?? offer.bank} offer on ${offer.platformName}: ${savingsLabel(offer)}`;
@@ -183,9 +193,9 @@ const OfferCard = ({ offer, variant = "neutral", label, extraLabel, compact = fa
             </div>
           </div>
         )}
-        {offer.minTransaction ? (
+        {offer.minTransaction != null && offer.minTransaction > 0 ? (
           <Condition icon={ArrowDownCircle} text={`Min. ₹${offer.minTransaction.toLocaleString()}`} />
-        ) : offer.discountType === "FLAT" ? (
+        ) : offer.minTransaction === 0 ? (
           <Condition icon={ArrowDownCircle} text="No minimum spend" />
         ) : null}
         {offer.discountType === "FLAT" && offer.maxDiscount && offer.maxDiscount !== offer.discountValue ? (

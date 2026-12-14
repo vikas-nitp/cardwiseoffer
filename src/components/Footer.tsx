@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { APP_NAME, SOCIAL_LINKS } from "@/constants";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 import EmailCaptureBar from "@/components/EmailCaptureBar";
 

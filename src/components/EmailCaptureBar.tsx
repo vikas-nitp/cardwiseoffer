@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { API_BASE_URL } from "@/constants";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import { resolveFeatureCapabilities } from "@/config/featureCapabilities";
 
 const EmailCaptureBar = () => {

@@ -1,7 +1,7 @@
 import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { APP_NAME, SUPPORT_EMAIL } from "@/constants";
-import { useFeatureFlags } from "@/contexts/FeatureFlagContext";
+import { useFeatureFlags } from "@/hooks/useFeatureFlags";
 import LegalSection from "@/components/LegalSection";
 
 const Section = LegalSection;
@@ -130,12 +130,22 @@ const PrivacyPolicy = () => {
 
         <Section title="Browser storage">
           <p>
-            We do not use third-party tracking cookies or analytics. We use browser{" "}
+            {flags.FF_ANALYTICS
+              ? <>We use <strong className="text-foreground/80">Google Analytics (GA4)</strong> for anonymous aggregate usage analytics (pages visited, search patterns, device type). No personal data is sent to Google. We also use browser{" "}</>
+              : <>We do not use third-party tracking cookies or analytics. We use browser{" "}</>
+            }
             <code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">localStorage</code>{" "}
             and{" "}
             <code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">sessionStorage</code>{" "}
             to store:
           </p>
+          {flags.FF_COOKIE_CONSENT && (
+            <p className="mt-2 text-[13px] text-muted-foreground">
+              Google Analytics sets cookies (<code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">_ga</code>,{" "}
+              <code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">_ga_*</code>) on your device.
+              You can decline analytics via the cookie consent banner. Analytics events are only sent after explicit consent.
+            </p>
+          )}
           <ul className="list-disc pl-5 space-y-1.5 mt-2">
             <li>
               <strong className="text-foreground/80">Your preferences</strong> — last selected origin airport,
@@ -161,13 +171,13 @@ const PrivacyPolicy = () => {
           <p className="mt-3">
             All browser storage data stays entirely on your device. To clear it: open your browser's
             Settings → Privacy &amp; Security → Clear browsing data → Cookies and site data, and select
-            <strong className="text-foreground/80"> cardsage.in</strong>.
+            <strong className="text-foreground/80"> cardoptimal.in</strong>.
           </p>
         </Section>
 
         <Section title="Third-party processors">
           <p>
-            We use a single third-party service to process your data:
+            We use the following third-party services to process your data:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 mt-2">
             <li>
@@ -176,10 +186,23 @@ const PrivacyPolicy = () => {
               The provider processes your number for this purpose only and does not retain it for marketing
               or analytics. A Data Processor Agreement is in place with this provider under the DPDP Act 2023.
             </li>
+            {flags.FF_ANALYTICS && (
+              <li>
+                <strong className="text-foreground/80">Google Analytics (GA4)</strong> — we use Google
+                Analytics to understand aggregate usage patterns (pages visited, search behaviour, device
+                type). Data is anonymised; IP addresses are not logged. Google LLC acts as a data processor
+                under Standard Contractual Clauses. See{" "}
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+                  Google's Privacy Policy
+                </a>.
+              </li>
+            )}
           </ul>
           <p className="mt-3">
-            No other third-party service receives your personal data. Offer search results are generated
-            entirely within our own infrastructure.
+            {flags.FF_ANALYTICS
+              ? "No other third-party service receives your personal data. Offer search results are generated entirely within our own infrastructure."
+              : "No other third-party service receives your personal data. Offer search results are generated entirely within our own infrastructure."
+            }
           </p>
         </Section>
 
@@ -205,12 +228,12 @@ const PrivacyPolicy = () => {
           </p>
           <ul className="list-disc pl-5 space-y-1.5 mt-2">
             <li>
-              <strong className="text-foreground/80">Role:</strong> Data Protection Officer, CardSage
+              <strong className="text-foreground/80">Role:</strong> Data Protection Officer, CardOptimal
             </li>
             <li>
               <strong className="text-foreground/80">Email:</strong>{" "}
-              <a href="mailto:grievance@cardsage.in" className="text-accent underline underline-offset-2">
-                grievance@cardsage.in
+              <a href="mailto:grievance@cardoptimal.in" className="text-accent underline underline-offset-2">
+                grievance@cardoptimal.in
               </a>
             </li>
             <li>

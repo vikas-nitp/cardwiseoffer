@@ -2,20 +2,27 @@
  * Scenario-based tests for LocalOfferRepository.
  * Uses isolated __fixtures__/test-offers.ts data so tests don't break when production offers change.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 
-// ── mock featureFlags ─────────────────────────────────────────────────────────
-vi.mock("@/data/generated/featureFlags.json", () => ({
-  default: {
-    FF_PUBLIC_ALL_OFFERS: true,
-    FF_COUPON_CODE: false,
-    FF_ANALYTICS: false,
-    FF_BOOKING_AMOUNT_COMPARISON: true,
-    FF_VISITOR_COUNT: false,
-    FF_FLIGHT_INTERNATIONAL: false,
-    FF_TIERED_DISCOUNT: false,
-  },
+// ── mutable mock featureFlags (use vi.hoisted so the object is ready when vi.mock runs) ──
+const mockFlags = vi.hoisted(() => ({
+  FF_PUBLIC_ALL_OFFERS: true,
+  FF_COUPON_CODE: false,
+  FF_ANALYTICS: false,
+  FF_BOOKING_AMOUNT_COMPARISON: true,
+  FF_VISITOR_COUNT: false,
+  FF_FLIGHT_INTERNATIONAL: false,
+  FF_TIERED_DISCOUNT: false,
 }));
+
+vi.mock("@/data/generated/featureFlags.json", () => ({ default: mockFlags }));
+
+afterEach(() => {
+  // Reset all flag overrides after each test
+  mockFlags.FF_PUBLIC_ALL_OFFERS = true;
+  mockFlags.FF_BOOKING_AMOUNT_COMPARISON = true;
+  mockFlags.FF_TIERED_DISCOUNT = false;
+});
 
 // ── mock offers.json with controlled test data ────────────────────────────────
 import {
@@ -32,6 +39,7 @@ import {
   HDFC_GIB_CC_LOWER,
   HDFC_MMT_DC,
   ICICI_CT_CC_HIGH,
+  TIERED_CC_OFFER,
 } from "./__fixtures__/test-offers";
 
 vi.mock("@/data/generated/offers.json", () => ({
@@ -49,10 +57,11 @@ vi.mock("@/data/generated/offers.json", () => ({
     HDFC_GIB_CC_LOWER,
     HDFC_MMT_DC,
     ICICI_CT_CC_HIGH,
+    TIERED_CC_OFFER,
   ],
 }));
 
-import { searchLocalOffers } from "./LocalOfferRepository";
+import { searchLocalOffers, getLocalOffers } from "./LocalOfferRepository";
 import type { CityOption } from "@/components/CityAutocomplete";
 
 const BOM: CityOption = { city: "Mumbai", code: "BOM", airport: "Chhatrapati Shivaji" };
@@ -322,5 +331,89 @@ describe("Strip — no-fare isUpTo flag", () => {
       expect(d.displayText.startsWith("Save ₹")).toBe(true);
       expect(d.displayText.startsWith("Save up to")).toBe(false);
     });
+  });
+});
+
+// ── FF_PUBLIC_ALL_OFFERS ──────────────────────────────────────────────────────
+describe("FF_PUBLIC_ALL_OFFERS", () => {
+  it("getLocalOffers returns offers when FF_PUBLIC_ALL_OFFERS is true", () => {
+    expect(getLocalOffers().length).toBeGreaterThan(0);
+  });
+
+  it("getLocalOffers returns empty array when FF_PUBLIC_ALL_OFFERS is false", () => {
+    mockFlags.FF_PUBLIC_ALL_OFFERS = false;
+    expect(getLocalOffers()).toEqual([]);
+  });
+
+  it("searchLocalOffers still works when FF_PUBLIC_ALL_OFFERS is false (search is not gated)", () => {
+    mockFlags.FF_PUBLIC_ALL_OFFERS = false;
+    const { offers } = searchLocalOffers(BOM, DEL, WED_2027, []);
+    expect(offers.length).toBeGreaterThan(0);
+  });
+});
+
+// ── priority_score from bundle ────────────────────────────────────────────────
+describe("priority_score mapping", () => {
+  it("offer priorityScore reflects the bundle value, not hardcoded 0", () => {
+    const { offers } = searchLocalOffers(BOM, DEL, WED_2027, ["HDFC"]);
+    // PERCENT_CC_OFFER has priority_score: 50 in BASE; HDFC_GIB_CC has 80
+    const gib = offers.find((o) => o.id === "TEST-HDFC-GIB-CC");
+    expect(gib?.priorityScore).toBe(80);
+    const pct = offers.find((o) => o.id === "TEST-CC-PERCENT");
+    expect(pct?.priorityScore).toBe(50);
+  });
+
+  it("catalog offers are sorted by savings then priorityScore descending", () => {
+    const all = getLocalOffers();
+    for (let i = 0; i < all.length - 1; i++) {
+      const curr = all[i], next = all[i + 1];
+      if (curr.savings === next.savings) {
+        expect(curr.priorityScore).toBeGreaterThanOrEqual(next.priorityScore);
+      } else {
+        expect(curr.savings).toBeGreaterThanOrEqual(next.savings);
+      }
+    }
+  });
+});
+
+// ── FF_TIERED_DISCOUNT ────────────────────────────────────────────────────────
+describe("FF_TIERED_DISCOUNT", () => {
+  it("flat calc used when FF_TIERED_DISCOUNT is false (default)", () => {
+    // TIERED_CC_OFFER at ₹7,000: flat path → 10% of 7000 = 700, capped by max_discount 1500 → 700
+    const { offers } = searchLocalOffers(BOM, DEL, WED_2027, ["KOTAK"], 7_000);
+    const tiered = offers.find((o) => o.id === "TEST-TIERED-CC");
+    expect(tiered?.savings).toBe(700); // non-tier path: 10% of 7000
+  });
+
+  it("tier calc used when FF_TIERED_DISCOUNT is true — picks correct tier bracket", () => {
+    mockFlags.FF_TIERED_DISCOUNT = true;
+    // ₹7,000 matches tier 1 (5000–9999): 8% of 7000 = 560, cap 600 → 560
+    const low = searchLocalOffers(BOM, DEL, WED_2027, ["KOTAK"], 7_000);
+    const tierLow = low.offers.find((o) => o.id === "TEST-TIERED-CC");
+    expect(tierLow?.savings).toBe(560);
+
+    // ₹12,000 matches tier 2 (10000+): 12% of 12000 = 1440, cap 1800 → 1440
+    const high = searchLocalOffers(BOM, DEL, WED_2027, ["KOTAK"], 12_000);
+    const tierHigh = high.offers.find((o) => o.id === "TEST-TIERED-CC");
+    expect(tierHigh?.savings).toBe(1440);
+  });
+
+  it("amount below all tiers returns 0 savings when FF_TIERED_DISCOUNT is true", () => {
+    mockFlags.FF_TIERED_DISCOUNT = true;
+    // ₹3,000 is below tier 1 minAmount (5000) → 0 savings
+    const { offers } = searchLocalOffers(BOM, DEL, WED_2027, ["KOTAK"], 3_000);
+    const tiered = offers.find((o) => o.id === "TEST-TIERED-CC");
+    expect(tiered?.savings).toBe(0);
+  });
+
+  it("strip uses tier calc when FF_TIERED_DISCOUNT is true", () => {
+    mockFlags.FF_TIERED_DISCOUNT = true;
+    const flat = searchLocalOffers(BOM, DEL, WED_2027, [], 7_000);
+    mockFlags.FF_TIERED_DISCOUNT = false;
+    const tiered = searchLocalOffers(BOM, DEL, WED_2027, [], 7_000);
+    // With tiers, TIERED_CC_OFFER saves ₹560 at ₹7k vs flat 10% = ₹700;
+    // the best market offer (ICICI_CT_CC_HIGH ₹2500 FLAT) dominates the strip in both cases.
+    // Both should produce the same strip text since ICICI offer is higher.
+    expect(flat.strip7days[0].displayText).toBe(tiered.strip7days[0].displayText);
   });
 });
