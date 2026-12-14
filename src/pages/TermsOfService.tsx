@@ -8,7 +8,7 @@ const Section = LegalSection;
 
 const TermsOfService = () => {
   const { flags } = useFeatureFlags();
-  if (!flags.termsOfServiceEnabled) return <Navigate to="/" replace />;
+  if (!flags.FF_TERMS_OF_SERVICE) return <Navigate to="/" replace />;
   return (
   <div className="min-h-screen bg-background">
     <div className="max-w-2xl mx-auto px-5 py-10">

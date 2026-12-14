@@ -259,118 +259,113 @@
       "FeatureFlagsResponse": {
         "additionalProperties": false,
         "properties": {
-          "aboutEnabled": {
+          "FF_ABOUT": {
             "default": true,
-            "title": "Aboutenabled",
+            "title": "FF_ABOUT",
             "type": "boolean"
           },
-          "analyticsEnabled": {
+          "FF_ANALYTICS": {
             "default": true,
-            "title": "Analyticsenabled",
+            "title": "FF_ANALYTICS",
             "type": "boolean"
           },
-          "authEnabled": {
+          "FF_AUTH": {
             "default": false,
-            "title": "Authenabled",
+            "title": "FF_AUTH",
             "type": "boolean"
           },
-          "bookingAmountComparisonEnabled": {
+          "FF_BOOKING_AMOUNT_COMPARISON": {
             "default": false,
-            "title": "Bookingamountcomparisonenabled",
+            "title": "FF_BOOKING_AMOUNT_COMPARISON",
             "type": "boolean"
           },
           "config_version": {
             "title": "Config Version",
             "type": "string"
           },
-          "contactEnabled": {
+          "FF_CONTACT": {
             "default": true,
-            "title": "Contactenabled",
+            "title": "FF_CONTACT",
             "type": "boolean"
           },
-          "cookieConsentEnabled": {
+          "FF_COOKIE_CONSENT": {
             "default": false,
-            "title": "Cookieconsentenabled",
+            "title": "FF_COOKIE_CONSENT",
             "type": "boolean"
           },
-          "couponCodeEnabled": {
+          "FF_COUPON_CODE": {
             "default": false,
-            "title": "Couponcodeenabled",
+            "title": "FF_COUPON_CODE",
             "type": "boolean"
           },
-          "flightInternationalEnabled": {
+          "FF_FLIGHT_INTERNATIONAL": {
             "default": false,
-            "title": "Flightinternationalenabled",
+            "title": "FF_FLIGHT_INTERNATIONAL",
             "type": "boolean"
           },
-          "homeEntranceAnimationEnabled": {
+          "FF_HOME_ENTRANCE_ANIMATION": {
             "default": true,
-            "title": "Homeentranceanimationenabled",
+            "title": "FF_HOME_ENTRANCE_ANIMATION",
             "type": "boolean"
           },
-          "howItWorksEnabled": {
+          "FF_HOW_IT_WORKS": {
             "default": true,
-            "title": "Howitworksenabled",
+            "title": "FF_HOW_IT_WORKS",
             "type": "boolean"
           },
-          "instagramEnabled": {
+          "FF_INSTAGRAM": {
             "default": false,
-            "title": "Instagramenabled",
+            "title": "FF_INSTAGRAM",
             "type": "boolean"
           },
-          "notificationsEnabled": {
+          "FF_NOTIFICATIONS": {
             "default": false,
-            "title": "Notificationsenabled",
+            "title": "FF_NOTIFICATIONS",
             "type": "boolean"
           },
-          "phase2UserFeaturesEnabled": {
-            "default": false,
-            "title": "Phase2Userfeaturesenabled",
-            "type": "boolean"
-          },
-          "privacyPolicyEnabled": {
+          "FF_PRIVACY_POLICY": {
             "default": true,
-            "title": "Privacypolicyenabled",
+            "title": "FF_PRIVACY_POLICY",
             "type": "boolean"
           },
-          "publicAllOffersEnabled": {
+          "FF_PUBLIC_ALL_OFFERS": {
             "default": true,
-            "title": "Publicalloffersenabled",
+            "title": "FF_PUBLIC_ALL_OFFERS",
             "type": "boolean"
           },
-          "splashScreenEnabled": {
+          "FF_SPLASH_SCREEN": {
             "default": false,
-            "title": "Splashscreenenabled",
+            "title": "FF_SPLASH_SCREEN",
             "type": "boolean"
           },
-          "subscriptionsEnabled": {
+          "FF_SUBSCRIPTIONS": {
             "default": false,
-            "title": "Subscriptionsenabled",
+            "title": "FF_SUBSCRIPTIONS",
             "type": "boolean"
           },
-          "termsOfServiceEnabled": {
+          "FF_TERMS_OF_SERVICE": {
             "default": true,
-            "title": "Termsofserviceenabled",
+            "title": "FF_TERMS_OF_SERVICE",
             "type": "boolean"
           },
-          "tieredDiscountEnabled": {
+          "FF_TIERED_DISCOUNT": {
             "default": true,
-            "title": "Tiereddiscountenabled",
+            "title": "FF_TIERED_DISCOUNT",
             "type": "boolean"
           },
-          "userCardsEnabled": {
+          "FF_USER_CARDS": {
             "default": false,
-            "title": "Usercardsenabled",
+            "title": "FF_USER_CARDS",
             "type": "boolean"
           },
-          "visitorCountEnabled": {
+          "FF_VISITOR_COUNT": {
             "default": false,
-            "title": "Visitorcountenabled",
+            "title": "FF_VISITOR_COUNT",
             "type": "boolean"
           },
-          "youtubeEnabled": {
+          "FF_YOUTUBE": {
             "default": false,
-            "title": "Youtubeenabled",
+            "title": "FF_YOUTUBE",
             "type": "boolean"
           }
         },

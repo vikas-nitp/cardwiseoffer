@@ -60,13 +60,19 @@ export const DISCLAIMER_TEXT =
 // ────────────────────────────────────────────────────────────────────
 
 export const APP_DOMAIN = "cardoptimal.in";
+
+// PHASE 1 TODO: Create these as email aliases/forwarding to your main inbox.
+// GRIEVANCE_EMAIL is required by Indian IT Act for any site collecting user data.
+// Low priority in Phase 1 (no auth, no analytics) — set up before enabling FF_ANALYTICS or FF_AUTH.
 export const SUPPORT_EMAIL = "support@cardoptimal.in";
 export const GRIEVANCE_EMAIL = "grievance@cardoptimal.in";
 
-// Social — set URLs when accounts are live; keep empty string until then
+// PHASE 2 TODO: Set these URLs once Instagram/YouTube accounts are live.
+// Controlled by FF_INSTAGRAM and FF_YOUTUBE — footer icons hidden while empty.
+// env: no env var needed, update directly here and redeploy.
 export const SOCIAL_LINKS = {
-  INSTAGRAM: "",
-  YOUTUBE: "",
+  INSTAGRAM: "", // e.g. "https://instagram.com/cardoptimal"
+  YOUTUBE: "",   // e.g. "https://youtube.com/@cardoptimal"
 } as const;
 
 // ────────────────────────────────────────────────────────────────────

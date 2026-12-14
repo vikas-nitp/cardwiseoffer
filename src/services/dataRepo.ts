@@ -90,7 +90,7 @@ export async function repoFetchAllOffersPage(
 export async function repoFetchFeatureFlags(): Promise<FeatureFlags> {
   if (isLocalMode()) return {
     ...generatedFlags,
-    config_version: generatedManifest.feature_config_version,
+    config_version: (generatedManifest as Record<string, unknown>)["feature_config_version"] as string | undefined,
   };
   return apiFetchFlags();
 }
