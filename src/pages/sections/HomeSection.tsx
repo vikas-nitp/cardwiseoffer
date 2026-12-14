@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { format, parseISO } from "date-fns";
 import SearchCard from "@/components/SearchCard";
 import type { CityOption } from "@/components/CityAutocomplete";
 import type { SearchState } from "@/hooks/useOfferSearch";
@@ -80,12 +81,20 @@ const HomeSection = ({ searchState, formDate, onSearch }: HomeSectionProps) => {
             {meta.total_offers} offers tracked
           </span>
         )}
-        {[TRUST_LABELS.NO_BOOKING_BIAS, TRUST_LABELS.UPDATED_DAILY, TRUST_LABELS.INDEPENDENT_COMPARISON].map((label) => (
-          <span key={label} className="flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
-            <span className="w-1 h-1 rounded-full bg-accent/60 inline-block shrink-0" />
-            {label}
-          </span>
-        ))}
+        {[
+          TRUST_LABELS.NO_BOOKING_BIAS,
+          meta.dataset_last_updated_at
+            ? `Updated ${format(parseISO(meta.dataset_last_updated_at), "dd MMM yyyy")}`
+            : TRUST_LABELS.INDEPENDENT_COMPARISON,
+          TRUST_LABELS.INDEPENDENT_COMPARISON,
+        ]
+          .filter((label, i, arr) => arr.indexOf(label) === i)
+          .map((label) => (
+            <span key={label} className="flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
+              <span className="w-1 h-1 rounded-full bg-accent/60 inline-block shrink-0" />
+              {label}
+            </span>
+          ))}
         {visitorCount !== null && visitorCount > 1 && (
           <span className="flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
             <span className="w-1 h-1 rounded-full bg-savings/70 inline-block shrink-0 animate-pulse" />

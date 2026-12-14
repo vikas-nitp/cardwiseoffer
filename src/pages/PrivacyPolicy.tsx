@@ -24,7 +24,7 @@ const PrivacyPolicy = () => {
         <p className="text-[11px] font-semibold uppercase tracking-widest text-accent mb-2">Legal</p>
         <h1 className="text-2xl font-bold text-foreground tracking-tight">Privacy Policy</h1>
         <p className="text-[13px] text-muted-foreground mt-2">
-          Last updated: September 20, 2026 &nbsp;·&nbsp; Effective date: September 17, 2026
+          Last updated: December 14, 2026 &nbsp;·&nbsp; Effective date: September 17, 2026
         </p>
       </header>
 
@@ -44,11 +44,13 @@ const PrivacyPolicy = () => {
         <Section title="What data we collect">
           <p>We collect only the minimum data necessary to operate the service:</p>
           <ul className="list-disc pl-5 space-y-1.5 mt-2">
-            <li>
-              <strong className="text-foreground/80">Mobile number</strong> — collected when you sign in or
-              create an account. Used solely to identify your account. Stored in hashed/masked form after
-              verification.
-            </li>
+            {flags.FF_AUTH && (
+              <li>
+                <strong className="text-foreground/80">Mobile number</strong> — collected when you sign in or
+                create an account. Used solely to identify your account. Stored in hashed/masked form after
+                verification.
+              </li>
+            )}
             <li>
               <strong className="text-foreground/80">Session data</strong> — an anonymous session identifier
               stored in your browser's local storage. Used to count unique visitors. Contains no personal
@@ -57,19 +59,24 @@ const PrivacyPolicy = () => {
           </ul>
           <p className="mt-3">
             We do <strong className="text-foreground/80">not</strong> collect your name, email address,
-            payment card details, travel itinerary, or any other personal data beyond the above.
+            payment card details, travel itinerary,{flags.FF_AUTH ? "" : " mobile number,"} or any other
+            personal data beyond the above.
           </p>
         </Section>
 
         <Section title="Why we collect it">
-          <p>Your mobile number is used for one purpose only:</p>
-          <ul className="list-disc pl-5 space-y-1.5 mt-2">
-            <li>
-              <strong className="text-foreground/80">Account identification</strong> — to link your
-              preferences and saved state to your account via OTP-based sign-in.
-            </li>
-          </ul>
-          <p className="mt-3">
+          {flags.FF_AUTH && (
+            <>
+              <p>Your mobile number is used for one purpose only:</p>
+              <ul className="list-disc pl-5 space-y-1.5 mt-2">
+                <li>
+                  <strong className="text-foreground/80">Account identification</strong> — to link your
+                  preferences and saved state to your account via OTP-based sign-in.
+                </li>
+              </ul>
+            </>
+          )}
+          <p className={flags.FF_AUTH ? "mt-3" : undefined}>
             The session identifier is used to estimate the number of unique visitors so we can understand
             usage. No individual visitor is tracked or profiled.
           </p>
@@ -77,26 +84,40 @@ const PrivacyPolicy = () => {
 
         <Section title="Data sharing and third parties">
           <p>
-            We <strong className="text-foreground/80">do not sell, rent, or share</strong> your mobile number
-            or any personal data with booking platforms (MakeMyTrip, IndiGo, etc.), banks, advertisers, or
-            any other third party.
+            We <strong className="text-foreground/80">do not sell, rent, or share</strong>
+            {flags.FF_AUTH ? " your mobile number or any personal data" : " any personal data"} with booking
+            platforms, banks, advertisers, or any other third party.
           </p>
           <p>
-            Offer data displayed on this site is collected automatically from publicly accessible offer pages
-            on booking platforms and bank websites. No login or account access is used to retrieve this data.
+            Offer data displayed on this site is sourced from pre-generated static files built from publicly
+            accessible offer pages on booking platforms and bank websites. No login or account access is used
+            to retrieve this data. The offer database is updated periodically — it is not a live feed.
             Submitting a search does not send your personal data to any external service.
+          </p>
+          <p className="mt-2 text-[13px] text-muted-foreground">
+            When you click "Continue to [Platform]", you leave {APP_NAME} and are subject to that platform's
+            own privacy policy. We do not share your search details with the destination platform as part of
+            the redirect.
           </p>
         </Section>
 
         <Section title="Data retention">
-          <p>
-            Your mobile number is retained for as long as your account is active. If you request deletion of
-            your account, all personal data associated with it is permanently removed within 30 days.
-          </p>
+          {flags.FF_AUTH ? (
+            <p>
+              Your mobile number is retained for as long as your account is active. If you request deletion of
+              your account, all personal data associated with it is permanently removed within 30 days.
+            </p>
+          ) : (
+            <p>
+              We do not hold personal data on our servers. The anonymous session identifier stored in your
+              browser is entirely under your control — clear it at any time by clearing site data for
+              cardoptimal.in in your browser settings.
+            </p>
+          )}
         </Section>
 
-        <Section title="Your rights under the DPDP Act, 2023">
-          <p>As a data principal, you have the following rights:</p>
+        <Section title="Your rights">
+          <p>Regardless of applicable law, we commit to honouring the following requests:</p>
           <ul className="list-disc pl-5 space-y-1.5 mt-2">
             <li>
               <strong className="text-foreground/80">Right to access</strong> — request a summary of the
@@ -161,12 +182,14 @@ const PrivacyPolicy = () => {
               identifier used to count unique sessions. Contains no personal information.
               Stored in <code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">localStorage</code>.
             </li>
-            <li>
-              <strong className="text-foreground/80">Saved-cards ID</strong> — if you use the saved cards or
-              notification settings on your profile, a random identifier (no personal information) is stored in{" "}
-              <code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">localStorage</code> and sent to our
-              server so your saved cards stay separate from other visitors'. It is only created when you open those features.
-            </li>
+            {flags.FF_USER_CARDS && (
+              <li>
+                <strong className="text-foreground/80">Saved-cards ID</strong> — if you use the saved cards or
+                notification settings on your profile, a random identifier (no personal information) is stored in{" "}
+                <code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">localStorage</code> and sent to our
+                server so your saved cards stay separate from other visitors'. It is only created when you open those features.
+              </li>
+            )}
           </ul>
           <p className="mt-3">
             All browser storage data stays entirely on your device. To clear it: open your browser's
@@ -175,36 +198,38 @@ const PrivacyPolicy = () => {
           </p>
         </Section>
 
-        <Section title="Third-party processors">
-          <p>
-            We use the following third-party services to process your data:
-          </p>
-          <ul className="list-disc pl-5 space-y-1.5 mt-2">
-            <li>
-              <strong className="text-foreground/80">SMS / OTP delivery</strong> — your mobile number is
-              transmitted to our SMS authentication provider solely to deliver a one-time verification code.
-              The provider processes your number for this purpose only and does not retain it for marketing
-              or analytics. A Data Processor Agreement is in place with this provider under the DPDP Act 2023.
-            </li>
-            {flags.FF_ANALYTICS && (
-              <li>
-                <strong className="text-foreground/80">Google Analytics (GA4)</strong> — we use Google
-                Analytics to understand aggregate usage patterns (pages visited, search behaviour, device
-                type). Data is anonymised; IP addresses are not logged. Google LLC acts as a data processor
-                under Standard Contractual Clauses. See{" "}
-                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
-                  Google's Privacy Policy
-                </a>.
-              </li>
-            )}
-          </ul>
-          <p className="mt-3">
-            {flags.FF_ANALYTICS
-              ? "No other third-party service receives your personal data. Offer search results are generated entirely within our own infrastructure."
-              : "No other third-party service receives your personal data. Offer search results are generated entirely within our own infrastructure."
-            }
-          </p>
-        </Section>
+        {(flags.FF_AUTH || flags.FF_ANALYTICS) && (
+          <Section title="Third-party processors">
+            <p>
+              We use the following third-party services to process your data:
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 mt-2">
+              {flags.FF_AUTH && (
+                <li>
+                  <strong className="text-foreground/80">SMS / OTP delivery</strong> — your mobile number is
+                  transmitted to our SMS authentication provider solely to deliver a one-time verification code.
+                  The provider processes your number for this purpose only and does not retain it for marketing
+                  or analytics.
+                </li>
+              )}
+              {flags.FF_ANALYTICS && (
+                <li>
+                  <strong className="text-foreground/80">Google Analytics (GA4)</strong> — we use Google
+                  Analytics to understand aggregate usage patterns (pages visited, search behaviour, device
+                  type). Data is anonymised; IP addresses are not logged. Google LLC acts as a data processor
+                  under Standard Contractual Clauses. See{" "}
+                  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-2">
+                    Google's Privacy Policy
+                  </a>.
+                </li>
+              )}
+            </ul>
+            <p className="mt-3">
+              No other third-party service receives your personal data. Offer search results are generated
+              entirely within our own infrastructure.
+            </p>
+          </Section>
+        )}
 
         <Section title="Children">
           <p>
@@ -223,8 +248,7 @@ const PrivacyPolicy = () => {
 
         <Section title="Grievance Officer">
           <p>
-            In accordance with the Digital Personal Data Protection Act, 2023 (§13), we have designated a
-            Grievance Officer to address data-related complaints:
+            We have designated a contact point to address data-related complaints and privacy queries:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 mt-2">
             <li>
@@ -242,8 +266,9 @@ const PrivacyPolicy = () => {
             </li>
           </ul>
           <p className="mt-3">
-            If your grievance is not resolved within 30 days, you may escalate to the{" "}
-            <strong className="text-foreground/80">Data Protection Board of India</strong> at{" "}
+            If your complaint is not resolved to your satisfaction, you may contact the{" "}
+            <strong className="text-foreground/80">Data Protection Board of India</strong> once it becomes
+            operational at{" "}
             <a
               href="https://dpboard.gov.in"
               target="_blank"
